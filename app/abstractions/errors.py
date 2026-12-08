@@ -9,10 +9,6 @@ class UserAlreadyExistsError(AuthError):
     pass
 
 
-class PendingRegistrationNotFoundError(AuthError):
-    pass
-
-
 class InvalidVerificationCodeError(AuthError):
     pass
 

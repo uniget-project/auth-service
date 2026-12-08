@@ -1,16 +1,6 @@
 import uuid
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
-
-
-class UserOut(BaseModel):
-    id: uuid.UUID
-    email: EmailStr
-    username: str
-    is_active: bool
-    is_staff: bool
-
-    model_config = ConfigDict(from_attributes=True)
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
 class UserRegisterSchema(BaseModel):

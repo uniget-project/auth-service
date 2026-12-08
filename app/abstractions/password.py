@@ -1,7 +1,4 @@
-import uuid
 from typing import Protocol, runtime_checkable
-
-from app.models.users import User
 
 
 @runtime_checkable

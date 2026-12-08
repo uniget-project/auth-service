@@ -40,12 +40,6 @@ class UserRepository:
         )
         return result.scalar_one_or_none()
 
-    async def get_by_email(self, email: str) -> User | None:
-        result = await self._session.execute(
-            select(User).where(User.email == email.lower())
-        )
-        return result.scalar_one_or_none()
-
     async def exists_by_email_or_username(self, email: str, username: str) -> bool:
         result = await self._session.execute(
             select(User.id).where(

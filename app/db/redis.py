@@ -13,10 +13,6 @@ _pool: ConnectionPool = ConnectionPool.from_url(
 )
 
 
-def get_redis_pool() -> ConnectionPool:
-    return _pool
-
-
 async def get_redis() -> AsyncIterator[Redis]:
     client = Redis(connection_pool=_pool)
     try:
