@@ -44,6 +44,8 @@ class UserPayload(BaseModel):
     user_id: uuid.UUID
     username: str
     email: str = ""
+    role: str
+    student_university_id: uuid.UUID | None = None
 
 
 class MessageSchema(BaseModel):

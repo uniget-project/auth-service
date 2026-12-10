@@ -26,8 +26,10 @@ class RefreshService:
             raise InvalidRefreshTokenError("Invalid refresh token") from exc
 
         user = await self._users.get_by_id(user_id)
-        if not user or not user.is_active:
-            raise InvalidRefreshTokenError("User not found or inactive")
+        if not user:
+            raise InvalidRefreshTokenError("User not found")
+        if user.blocked_at is not None:
+            raise InvalidRefreshTokenError("User is blocked")
 
         access = self._tokens.create_access_token(build_access_payload(user))
         new_refresh = self._tokens.create_refresh_token(user.id)

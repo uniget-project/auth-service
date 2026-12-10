@@ -1,6 +1,11 @@
 import uuid
+from typing import Any
+
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.abstractions.errors import UserAlreadyExistsError
 from app.models.users import User
 
 
@@ -14,18 +19,17 @@ class UserRepository:
         email: str,
         username: str,
         password_hash: str,
-        is_staff: bool = False,
     ) -> User:
         user = User(
             email=email.lower(),
             username=username,
             password_hash=password_hash,
-            is_staff=is_staff,
-            is_active=True,
         )
         self._session.add(user)
-        await self._session.commit()
-        await self._session.refresh(user)
+        try:
+            await self._session.flush()
+        except IntegrityError as exc:
+            raise UserAlreadyExistsError("Email or username already in use") from exc
         return user
 
     async def get_by_id(self, user_id: uuid.UUID) -> User | None:
@@ -33,6 +37,16 @@ class UserRepository:
             select(User).where(User.id == user_id)
         )
         return result.scalar_one_or_none()
+
+    async def get_for_update(self, user_id: uuid.UUID) -> User | None:
+        result = await self._session.execute(
+            select(User).where(User.id == user_id).with_for_update()
+        )
+        return result.scalar_one_or_none()
+
+    def update(self, user: User, fields: dict[str, Any]) -> None:
+        for name, value in fields.items():
+            setattr(user, name, value)
 
     async def get_by_username(self, username: str) -> User | None:
         result = await self._session.execute(

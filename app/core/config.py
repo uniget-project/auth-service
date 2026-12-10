@@ -25,6 +25,10 @@ class Settings(BaseSettings):
 
     MAIL_STREAM: str = "mail:outbox"
 
+    BLOCKED_USERS_KEY: str = "auth:blocked_users"
+    OUTBOX_BATCH_SIZE: int = 100
+    OUTBOX_IDLE_SEC: float = 1.0
+
     DEBUG: bool = False
     SERVICE_NAME: str = "auth-service"
     CORS_ORIGINS: str = (

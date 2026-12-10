@@ -9,6 +9,8 @@ from alembic import context
 
 from app.core.config import settings
 from app.db.base import Base
+from app.models import outbox as _outbox_model
+from app.models import profiles as _profile_models
 from app.models import users as _user_model
 
 config = context.config

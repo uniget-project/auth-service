@@ -19,3 +19,23 @@ class RateLimitedError(AuthError):
 
 class InvalidRefreshTokenError(AuthError):
     pass
+
+
+class UserNotFoundError(AuthError):
+    pass
+
+
+class SelfModificationError(AuthError):
+    pass
+
+
+class InvalidGpaError(AuthError):
+    pass
+
+
+class ExamResultNotFoundError(AuthError):
+    pass
+
+
+class ExamResultExistsError(AuthError):
+    pass

@@ -23,8 +23,8 @@ class LoginService:
         user = await self._users.get_by_username(username)
         if not user or not self._hasher.verify(password, user.password_hash):
             raise InvalidCredentialsError("Invalid username or password")
-        if not user.is_active:
-            raise InvalidCredentialsError("User is inactive")
+        if user.blocked_at is not None:
+            raise InvalidCredentialsError("User is blocked")
 
         access = self._tokens.create_access_token(build_access_payload(user))
         refresh = self._tokens.create_refresh_token(user.id)
