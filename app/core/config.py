@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     BLOCKED_USERS_KEY: str = "auth:blocked_users"
     OUTBOX_BATCH_SIZE: int = 100
     OUTBOX_IDLE_SEC: float = 1.0
+    OUTBOX_RETENTION_DAYS: int = 7
 
     DEBUG: bool = False
     SERVICE_NAME: str = "auth-service"

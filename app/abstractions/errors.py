@@ -39,3 +39,7 @@ class ExamResultNotFoundError(AuthError):
 
 class ExamResultExistsError(AuthError):
     pass
+
+
+class InvalidCursorError(AuthError):
+    pass

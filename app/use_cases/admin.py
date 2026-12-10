@@ -24,5 +24,9 @@ def get_user_admin_service(
     transaction: SessionTransaction = Depends(get_transaction),
 ) -> UserAdminService:
     return UserAdminService(
-        users=users, blocked=blocked, outbox=outbox, transaction=transaction
+        users=users,
+        finder=users,
+        blocked=blocked,
+        outbox=outbox,
+        transaction=transaction,
     )

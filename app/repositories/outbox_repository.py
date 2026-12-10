@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime, timezone
 
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.outbox import OutboxEvent
@@ -42,3 +42,10 @@ class OutboxRepository:
             .values(published_at=func.now())
         )
         await self._session.commit()
+
+    async def delete_published_before(self, cutoff: datetime) -> int:
+        result = await self._session.execute(
+            delete(OutboxEvent).where(OutboxEvent.published_at < cutoff)
+        )
+        await self._session.commit()
+        return result.rowcount

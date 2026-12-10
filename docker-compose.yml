@@ -19,6 +19,7 @@ x-auth-env: &auth-env
   BLOCKED_USERS_KEY: ${BLOCKED_USERS_KEY:-auth:blocked_users}
   OUTBOX_BATCH_SIZE: ${OUTBOX_BATCH_SIZE:-100}
   OUTBOX_IDLE_SEC: ${OUTBOX_IDLE_SEC:-1}
+  OUTBOX_RETENTION_DAYS: ${OUTBOX_RETENTION_DAYS:-7}
   CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:5173,http://localhost:8080}
   DEBUG: "false"
 

@@ -1,12 +1,14 @@
 import uuid
+from datetime import datetime
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import or_, select, tuple_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.abstractions.errors import UserAlreadyExistsError
 from app.models.users import User
+from app.schemas.enums import Role
 
 
 class UserRepository:
@@ -37,6 +39,35 @@ class UserRepository:
             select(User).where(User.id == user_id)
         )
         return result.scalar_one_or_none()
+
+    async def search(
+        self,
+        *,
+        limit: int,
+        q: str | None = None,
+        role: Role | None = None,
+        blocked: bool | None = None,
+        before: tuple[datetime, uuid.UUID] | None = None,
+    ) -> list[User]:
+        stmt = select(User)
+        if q:
+            stmt = stmt.where(
+                or_(
+                    User.username.icontains(q, autoescape=True),
+                    User.email.icontains(q, autoescape=True),
+                )
+            )
+        if role is not None:
+            stmt = stmt.where(User.role == role)
+        if blocked is not None:
+            stmt = stmt.where(
+                User.blocked_at.is_not(None) if blocked else User.blocked_at.is_(None)
+            )
+        if before is not None:
+            stmt = stmt.where(tuple_(User.created_at, User.id) < tuple_(*before))
+        stmt = stmt.order_by(User.created_at.desc(), User.id.desc()).limit(limit)
+        result = await self._session.execute(stmt)
+        return list(result.scalars().all())
 
     async def get_for_update(self, user_id: uuid.UUID) -> User | None:
         result = await self._session.execute(

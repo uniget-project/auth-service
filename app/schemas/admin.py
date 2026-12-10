@@ -25,3 +25,8 @@ class UserAdminOut(BaseModel):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class UserAdminPage(BaseModel):
+    items: list[UserAdminOut]
+    next_cursor: str | None

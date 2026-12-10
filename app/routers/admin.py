@@ -1,15 +1,53 @@
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from app.abstractions.errors import SelfModificationError, UserNotFoundError
+from app.abstractions.errors import (
+    InvalidCursorError,
+    SelfModificationError,
+    UserNotFoundError,
+)
 from app.core.security.deps import require_admin
-from app.schemas.admin import RoleUpdate, StudentUpdate, UserAdminOut
+from app.schemas.admin import RoleUpdate, StudentUpdate, UserAdminOut, UserAdminPage
+from app.schemas.enums import Role
 from app.schemas.user import UserPayload
 from app.services.user_admin_service import UserAdminService
 from app.use_cases.admin import get_user_admin_service
 
 router = APIRouter(dependencies=[Depends(require_admin)])
+
+
+@router.get("/users", response_model=UserAdminPage)
+async def list_users(
+    limit: int = Query(20, ge=1, le=100),
+    q: str | None = Query(None, min_length=1, max_length=128),
+    role: Role | None = None,
+    blocked: bool | None = None,
+    cursor: str | None = Query(None, max_length=256),
+    service: UserAdminService = Depends(get_user_admin_service),
+) -> UserAdminPage:
+    try:
+        page = await service.list_users(
+            limit=limit, q=q, role=role, blocked=blocked, cursor=cursor
+        )
+    except InvalidCursorError as exc:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, str(exc))
+    return UserAdminPage(
+        items=[UserAdminOut.model_validate(user) for user in page.items],
+        next_cursor=page.next_cursor,
+    )
+
+
+@router.get("/users/{user_id}", response_model=UserAdminOut)
+async def get_user(
+    user_id: uuid.UUID,
+    service: UserAdminService = Depends(get_user_admin_service),
+) -> UserAdminOut:
+    try:
+        user = await service.get(user_id)
+    except UserNotFoundError as exc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, str(exc))
+    return UserAdminOut.model_validate(user)
 
 
 @router.put("/users/{user_id}/role", response_model=UserAdminOut)

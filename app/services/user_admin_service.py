@@ -1,26 +1,62 @@
 import uuid
+from dataclasses import dataclass
 from datetime import datetime, timezone
 
 from app.abstractions.errors import SelfModificationError, UserNotFoundError
 from app.abstractions.outbox import USER_BLOCKED, USER_UNBLOCKED, IEventOutbox
 from app.abstractions.transaction import ITransaction
-from app.abstractions.users import IBlockedUsers, IUserEditor
+from app.abstractions.users import IBlockedUsers, IUserEditor, IUserFinder
 from app.models.users import User
 from app.schemas.enums import Role
+from app.services._cursor import decode_cursor, encode_cursor
+
+
+@dataclass(slots=True)
+class UserPage:
+    items: list[User]
+    next_cursor: str | None
 
 
 class UserAdminService:
     def __init__(
         self,
         users: IUserEditor,
+        finder: IUserFinder,
         blocked: IBlockedUsers,
         outbox: IEventOutbox,
         transaction: ITransaction,
     ) -> None:
         self._users = users
+        self._finder = finder
         self._blocked = blocked
         self._outbox = outbox
         self._transaction = transaction
+
+    async def list_users(
+        self,
+        *,
+        limit: int,
+        q: str | None = None,
+        role: Role | None = None,
+        blocked: bool | None = None,
+        cursor: str | None = None,
+    ) -> UserPage:
+        before = decode_cursor(cursor) if cursor else None
+        items = await self._finder.search(
+            limit=limit + 1, q=q, role=role, blocked=blocked, before=before
+        )
+        next_cursor = None
+        if len(items) > limit:
+            items = items[:limit]
+            last = items[-1]
+            next_cursor = encode_cursor(last.created_at, last.id)
+        return UserPage(items=items, next_cursor=next_cursor)
+
+    async def get(self, user_id: uuid.UUID) -> User:
+        user = await self._finder.get_by_id(user_id)
+        if user is None:
+            raise UserNotFoundError("User not found")
+        return user
 
     async def set_role(self, admin_id: uuid.UUID, user_id: uuid.UUID, role: Role) -> User:
         if admin_id == user_id:
